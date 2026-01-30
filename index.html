@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>এক্সেল প্রো মাস্টার শিট | আল্টিমেট বাংলা গাইড</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Hind Siliguri', sans-serif; scroll-behavior: smooth; overflow-x: hidden; }
+        .hidden-section { display: none !important; }
+        .formula-active { background-color: #107C41 !important; color: white !important; box-shadow: 0 10px 15px -3px rgba(16, 124, 65, 0.3); }
+        .sidebar-open { transform: translateX(0) !important; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .result-glow { text-shadow: 0 0 20px rgba(52, 211, 153, 0.5); }
+        kbd { background: #f1f5f9; border: 1px solid #cbd5e1; border-bottom: 3px solid #94a3b8; border-radius: 6px; padding: 2px 8px; font-family: 'Courier New', monospace; font-weight: 900; font-size: 12px; color: #1e293b; display: inline-block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-slide-up { animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #107C41; border-radius: 10px; }
+        .validation-step { font-size: 10px; font-weight: 800; color: #107C41; background: #ecfdf5; padding: 2px 8px; border-radius: 4px; margin-right: 5px; }
+        .code-block { background: #1e293b; color: #34d399; padding: 12px; border-radius: 12px; font-family: 'Courier New', Courier, monospace; font-size: 13px; border-left: 4px solid #107C41; overflow-x: auto; }
+    </style>
+</head>
+<body class="bg-[#F1F5F9] text-slate-900">
+
+    <!-- HEADER -->
+    <header class="bg-[#107C41] px-6 md:px-12 py-5 flex justify-between items-center shadow-xl sticky top-0 z-50">
+        <div class="flex items-center gap-4">
+            <button onclick="toggleSidebar()" class="md:hidden text-white p-2 hover:bg-white/10 rounded-lg">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="bg-white p-1.5 rounded-lg">
+                <i class="fas fa-table text-[#107C41] text-xl"></i>
+            </div>
+            <h1 class="text-white font-black tracking-tighter text-2xl uppercase">EXCEL <span class="text-emerald-300">বাংলা</span></h1>
+        </div>
+        <nav class="hidden md:flex bg-black/20 backdrop-blur-md rounded-2xl p-1 gap-1 border border-white/10">
+            <button onclick="switchTab('simulator')" id="btn-simulator-dt" class="bg-white text-[#107C41] px-6 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg">ফর্মুলা বিস্তারিত</button>
+            <button onclick="switchTab('validation')" id="btn-validation-dt" class="text-white/80 px-6 py-2.5 rounded-xl text-xs font-bold transition-all hover:text-white">ভ্যালিডেশন</button>
+            <button onclick="switchTab('shortcuts')" id="btn-shortcuts-dt" class="text-white/80 px-6 py-2.5 rounded-xl text-xs font-bold transition-all hover:text-white">শর্টকাট</button>
+        </nav>
+    </header>
+
+    <div class="flex h-[calc(100vh-84px)] overflow-hidden">
+        
+        <!-- SIDEBAR -->
+        <aside id="mobile-sidebar" class="fixed inset-y-0 left-0 w-80 bg-white border-r border-slate-200 flex flex-col shadow-2xl z-50 -translate-x-full md:translate-x-0 md:static md:z-10 md:shadow-none transition-transform duration-500 ease-in-out">
+            <div class="p-6 border-b flex justify-between items-center bg-slate-50/50">
+                <div>
+                    <h3 class="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">মাস্টার লাইব্রেরি</h3>
+                    <p class="text-[10px] font-bold text-[#107C41]" id="formula-count-badge">১৯টি প্রয়োজনীয় ফাংশন</p>
+                </div>
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-400"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <div class="p-4 border-b bg-white">
+                <div class="relative">
+                    <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="formula-search" onkeyup="filterFormulas()" placeholder="সার্চ করুন..." class="w-full bg-slate-100 border-none rounded-2xl py-3 pl-10 pr-4 text-xs font-bold outline-none focus:ring-2 focus:ring-[#107C41]/20 transition-all">
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto p-3 space-y-1.5 bg-white" id="formula-list"></div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 overflow-y-auto bg-[#F8FAFC]">
+            
+            <!-- SIMULATOR VIEW -->
+            <div id="simulator-section" class="animate-slide-up">
+                <div class="bg-white border-b p-3 flex items-center gap-3 sticky top-0 z-20 shadow-sm">
+                    <div class="bg-emerald-50 text-[#107C41] font-black italic text-lg w-10 h-10 flex items-center justify-center rounded-xl">fx</div>
+                    <div id="formula-syntax-bar" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-5 py-2.5 font-mono text-xs text-slate-600 font-black tracking-tight shadow-inner">=SUM(A1:E1)</div>
+                </div>
+
+                <div class="p-6 md:p-12 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <div class="lg:col-span-7 space-y-8">
+                        <div class="bg-white rounded-[3rem] p-10 shadow-xl shadow-slate-200/50 border border-white relative overflow-hidden group">
+                            <div class="absolute -right-10 -top-10 text-[12rem] text-slate-50 group-hover:text-emerald-50 transition-colors duration-700 opacity-50 z-0">
+                                <i id="bg-icon" class="fas fa-calculator"></i>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div id="card-icon" class="bg-[#107C41] text-white w-16 h-16 flex items-center justify-center rounded-[1.5rem] shadow-2xl shadow-emerald-200 mb-8 animate-bounce">
+                                    <i class="fas fa-calculator text-2xl"></i>
+                                </div>
+                                <h2 id="card-name" class="text-5xl md:text-7xl font-black text-slate-900 uppercase tracking-tighter mb-2">Formula</h2>
+                                <span id="card-category" class="text-[10px] font-black text-emerald-600 uppercase tracking-[0.3em] bg-emerald-50 px-4 py-1.5 rounded-full border border-emerald-100 inline-block">Category</span>
+                                
+                                <div class="mt-10 grid grid-cols-1 gap-8">
+                                    <div class="p-6 bg-emerald-50/50 rounded-3xl border border-emerald-100/50">
+                                        <p class="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-2 flex items-center gap-2">
+                                            <i class="fas fa-bolt"></i> কি কাজ করে?
+                                        </p>
+                                        <p id="card-bangla" class="text-xl md:text-2xl font-bold text-slate-800 leading-tight">বর্ণনা লোড হচ্ছে...</p>
+                                    </div>
+                                    <div class="p-2">
+                                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                                            <i class="fas fa-book-open"></i> বিস্তারিত ব্যাখ্যা
+                                        </p>
+                                        <p id="card-explanation" class="text-base text-slate-600 leading-relaxed font-medium">এখানে বিস্তারিত বাংলা ব্যাখ্যা থাকবে যা আপনাকে ফর্মুলাটি বুঝতে সাহায্য করবে।</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-[2.5rem] p-8 shadow-lg border border-slate-100">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                    <i class="fas fa-th-large"></i> লাইভ স্প্রেডশিট সিমুলেটর
+                                </h3>
+                            </div>
+                            <div class="overflow-hidden rounded-3xl border border-slate-200 shadow-inner">
+                                <table class="w-full border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-100 text-[11px] font-black text-slate-500 uppercase">
+                                            <th class="p-4 border-r w-12 italic text-slate-300">#</th>
+                                            <th class="p-4 border-r text-center">A</th>
+                                            <th class="p-4 border-r text-center">B</th>
+                                            <th class="p-4 border-r text-center">C</th>
+                                            <th class="p-4 border-r text-center">D</th>
+                                            <th class="p-4 text-center">E</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="bg-white">
+                                            <td class="p-4 border-r text-center font-black bg-slate-50 text-slate-300">1</td>
+                                            <td class="p-0 border-r"><input type="text" value="85" oninput="runSimulation()" class="simulator-input w-full p-5 text-center font-black text-xl text-slate-800 outline-none hover:bg-emerald-50/50 transition-all"></td>
+                                            <td class="p-0 border-r"><input type="text" value="92" oninput="runSimulation()" class="simulator-input w-full p-5 text-center font-black text-xl text-slate-800 outline-none hover:bg-emerald-50/50 transition-all"></td>
+                                            <td class="p-0 border-r"><input type="text" value="78" oninput="runSimulation()" class="simulator-input w-full p-5 text-center font-black text-xl text-slate-800 outline-none hover:bg-emerald-50/50 transition-all"></td>
+                                            <td class="p-0 border-r"><input type="text" value="65" oninput="runSimulation()" class="simulator-input w-full p-5 text-center font-black text-xl text-slate-800 outline-none hover:bg-emerald-50/50 transition-all"></td>
+                                            <td class="p-0"><input type="text" value="95" oninput="runSimulation()" class="simulator-input w-full p-5 text-center font-black text-xl text-slate-800 outline-none hover:bg-emerald-50/50 transition-all"></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="mt-4 text-[10px] text-slate-400 font-bold italic text-center">*উপরের ঘরে সংখ্যা পরিবর্তন করলে নিচের ফলাফল অটো আপডেট হবে</p>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 space-y-6">
+                        <div class="bg-slate-900 rounded-[3.5rem] p-12 text-white shadow-2xl sticky top-28 flex flex-col items-center justify-center min-h-[450px] relative overflow-hidden">
+                            <div class="text-[11px] font-black uppercase text-emerald-500 mb-12 tracking-[0.5em] border-b border-emerald-500/20 pb-2">ফলাফল (Calculated Result)</div>
+                            <div id="sim-result" class="text-7xl font-black text-white tracking-tighter result-glow mb-4">0</div>
+                            <div id="sim-remark" class="text-sm font-bold text-slate-400 uppercase tracking-widest text-center mt-4">লজিক প্রসেসিং হচ্ছে...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ENRICHED VALIDATION VIEW -->
+                <main id="validation-section" class="hidden-section flex-1 overflow-y-auto p-8 lg:p-16 bg-white">
+        <div class="max-w-6xl mx-auto space-y-24 animate-pop-in">
+            <div class="text-center space-y-6">
+                <div class="inline-flex items-center gap-3 bg-emerald-50 text-emerald-600 px-6 py-2 rounded-full border border-emerald-100 shadow-sm">
+                   <i class="fas fa-shield-alt text-sm"></i>
+                   <span class="text-[11px] font-black uppercase tracking-[0.2em]">Mastering Data Integrity</span>
+                </div>
+                <h2 class="text-6xl font-black text-slate-900 tracking-tighter uppercase leading-none">Data <span class="text-[#107C41]">Validation</span> Rules</h2>
+                <p class="text-slate-500 font-bold text-xl max-w-2xl mx-auto leading-relaxed">অফিসিয়াল ডেটা এন্ট্রি করার সময় ভুল কমানোর জন্য এই রুলগুলো অপরিহার্য। নিচে সবচেয়ে গুরুত্বপূর্ণ ডেটা ভ্যালিডেশন টেকনিকগুলো বিস্তারিত দেওয়া হলো।</p>
+            </div>
+
+            <!-- CORE RULES GRID -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- List Card -->
+                <div class="p-8 rounded-[2rem] border border-slate-100 bg-slate-50 hover:bg-white hover:shadow-2xl transition-all group relative overflow-hidden">
+                    <div class="bg-[#107C41] w-12 h-12 rounded-2xl flex items-center justify-center text-white mb-6 shadow-lg group-hover:rotate-12 transition-transform"><i class="fas fa-list"></i></div>
+                    <h3 class="text-2xl font-black mb-2 tracking-tight uppercase text-slate-900">List (ড্রপ-ডাউন)</h3>
+                    <p class="text-emerald-600 font-black text-base mb-4">একটি নির্দিষ্ট তালিকা থেকে ডেটা সিলেক্ট করতে।</p>
+                    <div class="text-slate-500 font-bold text-[13px] space-y-2 mb-6">
+                        <p><span class="step-pill">1</span> Data Tab -> Data Validation</p>
+                        <p><span class="step-pill">2</span> Allow: List সিলেক্ট করুন</p>
+                        <p><span class="step-pill">3</span> Source এ অপশনগুলো (comma দিয়ে) লিখুন</p>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-xl border border-slate-100 italic text-[11px] text-slate-400">উদাহরণ: Dhaka, Khulna, Sylhet</div>
+                </div>
+
+                <!-- Text Length Card -->
+                <div class="p-8 rounded-[2rem] border border-slate-100 bg-slate-50 hover:bg-white hover:shadow-2xl transition-all group relative overflow-hidden">
+                    <div class="bg-[#107C41] w-12 h-12 rounded-2xl flex items-center justify-center text-white mb-6 shadow-lg group-hover:rotate-12 transition-transform"><i class="fas fa-fingerprint"></i></div>
+                    <h3 class="text-2xl font-black mb-2 tracking-tight uppercase text-slate-900">Text Length</h3>
+                    <p class="text-emerald-600 font-black text-base mb-4">অক্ষরের সংখ্যা নির্দিষ্ট করতে।</p>
+                    <div class="text-slate-500 font-bold text-[13px] space-y-2 mb-6">
+                        <p><span class="step-pill">1</span> Allow: Text Length সিলেক্ট করুন</p>
+                        <p><span class="step-pill">2</span> Data: Equal to (সমান) দিন</p>
+                        <p><span class="step-pill">3</span> Length: 11 (মোবাইল নাম্বারের জন্য)</p>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-xl border border-slate-100 italic text-[11px] text-slate-400">মোবাইল নাম্বার ভুল এন্ট্রি হওয়া বন্ধ হবে।</div>
+                </div>
+
+                <!-- Date Restriction -->
+                <div class="p-8 rounded-[2rem] border border-slate-100 bg-slate-50 hover:bg-white hover:shadow-2xl transition-all group relative overflow-hidden">
+                    <div class="bg-[#107C41] w-12 h-12 rounded-2xl flex items-center justify-center text-white mb-6 shadow-lg group-hover:rotate-12 transition-transform"><i class="fas fa-calendar-check"></i></div>
+                    <h3 class="text-2xl font-black mb-2 tracking-tight uppercase text-slate-900">Date Range</h3>
+                    <p class="text-emerald-600 font-black text-base mb-4">ভুল তারিখ ইনপুট রোধ করতে।</p>
+                    <div class="text-slate-500 font-bold text-[13px] space-y-2 mb-6">
+                        <p><span class="step-pill">1</span> Allow: Date সিলেক্ট করুন</p>
+                        <p><span class="step-pill">2</span> Data: Greater than (চেয়ে বড়)</p>
+                        <p><span class="step-pill">3</span> Start: =TODAY() লিখুন</p>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-xl border border-slate-100 italic text-[11px] text-slate-400">আজকের আগের কোনো তারিখ এন্ট্রি করা যাবে না।</div>
+                </div>
+
+                <!-- Whole Number Inventory -->
+                <div class="p-8 rounded-[2rem] border border-slate-100 bg-slate-50 hover:bg-white hover:shadow-2xl transition-all group relative overflow-hidden">
+                    <div class="bg-[#107C41] w-12 h-12 rounded-2xl flex items-center justify-center text-white mb-6 shadow-lg group-hover:rotate-12 transition-transform"><i class="fas fa-boxes"></i></div>
+                    <h3 class="text-2xl font-black mb-2 tracking-tight uppercase text-slate-900">Whole Number</h3>
+                    <p class="text-emerald-600 font-black text-base mb-4">পূর্ণসংখ্যা নিশ্চিত করতে (ইনভেন্টরি)।</p>
+                    <div class="text-slate-500 font-bold text-[13px] space-y-2 mb-6">
+                        <p><span class="step-pill">1</span> Allow: Whole Number</p>
+                        <p><span class="step-pill">2</span> Data: between (মধ্যে)</p>
+                        <p><span class="step-pill">3</span> Min: 1, Max: 1000</p>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-xl border border-slate-100 italic text-[11px] text-slate-400">পণ্য সংখ্যা কখনও দশমিক (10.5) হতে পারবে না।</div>
+                </div>
+
+                <!-- Dropdown from Range -->
+                <div class="p-8 rounded-[2rem] border border-slate-100 bg-slate-50 hover:bg-white hover:shadow-2xl transition-all group relative overflow-hidden">
+                    <div class="bg-[#107C41] w-12 h-12 rounded-2xl flex items-center justify-center text-white mb-6 shadow-lg group-hover:rotate-12 transition-transform"><i class="fas fa-link"></i></div>
+                    <h3 class="text-2xl font-black mb-2 tracking-tight uppercase text-slate-900">Dynamic List</h3>
+                    <p class="text-emerald-600 font-black text-base mb-4">রেঞ্জ থেকে ড্রপ-ডাউন তৈরি।</p>
+                    <div class="text-slate-500 font-bold text-[13px] space-y-2 mb-6">
+                        <p><span class="step-pill">1</span> Allow: List</p>
+                        <p><span class="step-pill">2</span> Source বক্সে ক্লিক করুন</p>
+                        <p><span class="step-pill">3</span> শীটের আইটেম রেঞ্জ সিলেক্ট করুন</p>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-xl border border-slate-100 italic text-[11px] text-slate-400">মাস্টার লিস্ট আপডেট করলে ড্রপ-ডাউন অটো আপডেট হবে।</div>
+                </div>
+
+                <!-- Custom Logic Card -->
+                <div class="p-8 rounded-[2rem] border-2 border-dashed border-emerald-200 bg-emerald-50 hover:bg-white hover:shadow-2xl transition-all group relative overflow-hidden">
+                    <div class="bg-emerald-600 w-12 h-12 rounded-2xl flex items-center justify-center text-white mb-6 shadow-lg group-hover:scale-110 transition-transform"><i class="fas fa-code"></i></div>
+                    <h3 class="text-2xl font-black mb-2 tracking-tight uppercase text-slate-900">Custom Rules</h3>
+                    <p class="text-emerald-700 font-black text-base mb-4">নিজস্ব ফর্মুলা ব্যবহার করে।</p>
+                    <div class="text-emerald-800/70 font-bold text-[13px] space-y-2 mb-6">
+                        <p><span class="step-pill bg-emerald-700">1</span> Allow: Custom সিলেক্ট করুন</p>
+                        <p><span class="step-pill bg-emerald-700">2</span> Formula বক্সে লজিকটি লিখুন</p>
+                        <p><span class="step-pill bg-emerald-700">3</span> জটিল সব রুল এখানে তৈরি হয়</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-emerald-100 italic text-[11px] text-emerald-600">ইমেইল বা ইউনিক কোড ভ্যালিডেশনের জন্য সেরা।</div>
+                </div>
+            </div>
+
+            <!-- PRO SPOTLIGHT: Employee ID Validation -->
+            <div class="bg-emerald-950 rounded-[4rem] p-12 text-white shadow-3xl relative overflow-hidden border-4 border-emerald-500/20">
+                <div class="relative z-10 space-y-12">
+                   <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                       <div class="space-y-3">
+                          <h3 class="text-4xl font-black tracking-tighter uppercase leading-none">Employee ID <span class="text-emerald-400">Advanced Pattern</span></h3>
+                          <p class="text-slate-400 font-bold text-lg">অফিসিয়াল আইডি (যেমন: E123456) ইউনিক কি না এবং সঠিক ফরম্যাটে আছে কি না তা চেক করার জটিল ফর্মুলা।</p>
+                       </div>
+                   </div>
+
+                   <div class="bg-black/40 border-2 border-white/10 p-10 rounded-[3rem] font-mono text-lg md:text-xl text-emerald-300 break-all leading-loose shadow-inner select-all relative group">
+                      =AND(COUNTIF(B2:B10,B2)=1, LEN(B2)=7, LEFT(B2,1)="E", ISNUMBER(INT(RIGHT(B2,6))))
+                   </div>
+
+                   <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                       <div class="bg-white/5 p-6 rounded-3xl border border-white/5">
+                           <p class="text-emerald-400 font-mono text-[10px] mb-2">Rule 1: Unique</p>
+                           <h4 class="text-sm font-black text-white uppercase tracking-tighter">ডুপ্লিকেট চেক</h4>
+                           <p class="text-slate-400 text-[11px]">একই আইডি দুইবার লেখা যাবে না (COUNTIF).</p>
+                       </div>
+                       <div class="bg-white/5 p-6 rounded-3xl border border-white/5">
+                           <p class="text-emerald-400 font-mono text-[10px] mb-2">Rule 2: Length</p>
+                           <h4 class="text-sm font-black text-white uppercase tracking-tighter">সাত অক্ষর</h4>
+                           <p class="text-slate-400 text-[11px]">আইডি অবশ্যই ৭ অক্ষরের হতে হবে (LEN).</p>
+                       </div>
+                       <div class="bg-white/5 p-6 rounded-3xl border border-white/5">
+                           <p class="text-emerald-400 font-mono text-[10px] mb-2">Rule 3: Prefix</p>
+                           <h4 class="text-sm font-black text-white uppercase tracking-tighter">'E' দিয়ে শুরু</h4>
+                           <p class="text-slate-400 text-[11px]">আইডির শুরুতে 'E' থাকতে হবে (LEFT).</p>
+                       </div>
+                       <div class="bg-white/5 p-6 rounded-3xl border border-white/5">
+                           <p class="text-emerald-400 font-mono text-[10px] mb-2">Rule 4: Suffix</p>
+                           <h4 class="text-sm font-black text-white uppercase tracking-tighter">শেষে সংখ্যা</h4>
+                           <p class="text-slate-400 text-[11px]">বাকি ৬টি ঘর সংখ্যা হতে হবে (ISNUMBER).</p>
+                       </div>
+                   </div>
+                </div>
+            </div>
+
+            <!-- PREVIOUS PRO SPOTLIGHT: Email -->
+            <div class="bg-slate-900 rounded-[4rem] p-12 text-white shadow-3xl relative overflow-hidden border-4 border-emerald-500/20">
+                <div class="relative z-10 space-y-12">
+                   <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                       <div class="space-y-3">
+                          <h3 class="text-4xl font-black tracking-tighter uppercase leading-none">Email Format <span class="text-emerald-400">Check</span></h3>
+                          <p class="text-slate-400 font-bold text-lg">ইমেইল সঠিক ফরম্যাটে (যেমন: text@mail.com) আছে কি না তা চেক করার ফর্মুলা।</p>
+                       </div>
+                   </div>
+
+                   <div class="bg-black/40 border-2 border-white/10 p-10 rounded-[3rem] font-mono text-xl md:text-2xl text-emerald-400 break-all leading-loose shadow-inner select-all relative group">
+                      =ISNUMBER(MATCH("*@*.*", B2, 0))
+                   </div>
+
+                   <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                       <div class="bg-white/5 p-8 rounded-3xl border border-white/5">
+                           <p class="text-emerald-400 font-mono text-xs mb-3">Custom Validation</p>
+                           <h4 class="text-lg font-black text-white uppercase">প্যাটার্ন ম্যাচ</h4>
+                           <p class="text-slate-400 text-sm">সেলের ভেতরে @ এবং ডট (.) থাকা বাধ্যতামূলক করে।</p>
+                       </div>
+                       <div class="bg-white/5 p-8 rounded-3xl border border-white/5">
+                           <p class="text-emerald-400 font-mono text-xs mb-3">Error Alert</p>
+                           <h4 class="text-lg font-black text-white uppercase">এরর মেসেজ</h4>
+                           <p class="text-slate-400 text-sm">ভুল ইমেইল লিখলে "সঠিক ইমেইল দিন" পপ-আপ দেখাবে।</p>
+                       </div>
+                       <div class="bg-white/5 p-8 rounded-3xl border border-white/5">
+                           <p class="text-emerald-400 font-mono text-xs mb-3">Data Quality</p>
+                           <h4 class="text-lg font-black text-white uppercase">ক্লিন ডেটা</h4>
+                           <p class="text-slate-400 text-sm">ভবিষ্যতে ইমেইল ক্যাম্পেইনের সময় বাউন্স রেট কমাবে।</p>
+                       </div>
+                   </div>
+                </div>
+            </div>
+
+            <!-- ERROR ALERT TIPS -->
+            <div class="bg-slate-50 border border-slate-200 rounded-[3rem] p-10 flex flex-col md:flex-row items-center gap-10">
+                <div class="w-full md:w-1/3 text-center">
+                    <div class="bg-rose-500 w-24 h-24 rounded-full mx-auto flex items-center justify-center text-white text-4xl shadow-xl shadow-rose-100 mb-6 border-4 border-white">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h4 class="text-2xl font-black text-slate-900 uppercase tracking-tight">Error Alert <span class="text-rose-500">Tips</span></h4>
+                </div>
+                <div class="flex-1 space-y-6">
+                    <p class="text-slate-600 font-bold text-lg leading-relaxed">ডেটা ভ্যালিডেশন ডায়ালগ বক্সের <span class="text-[#107C41]">"Error Alert"</span> ট্যাবে গিয়ে আপনি নিজের পছন্দমতো মেসেজ লিখতে পারেন।</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+                            <span class="text-[10px] font-black text-slate-400 uppercase">Title</span>
+                            <p class="font-black text-[#107C41]">ভুল ইনপুট!</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+                            <span class="text-[10px] font-black text-slate-400 uppercase">Message</span>
+                            <p class="font-black text-slate-700">দয়া করে সঠিক মোবাইল নাম্বার দিন।</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+	
+			<!-- ENRICHED VALIDATION VIEW -->
+			<!-- ENRICHED SHORTCUTS VIEW -->
+            <div id="shortcuts-section" class="hidden-section p-8 md:p-16 space-y-12 animate-slide-up">
+                <div class="text-center max-w-2xl mx-auto mb-16">
+                    <h2 class="text-5xl font-black uppercase tracking-tighter mb-4">প্রো <span class="text-[#107C41]">শর্টকাট</span></h2>
+                    <p class="text-slate-500 font-bold italic">আপনার কাজকে রকেটের গতিতে করতে নিচের শর্টকাটগুলো মুখস্থ করে ফেলুন!</p>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="shortcut-grid">
+                    <!-- Javascript will inject shortcuts here -->
+                </div>
+
+                <div class="mt-20 p-12 bg-white rounded-[4rem] border border-slate-100 shadow-xl text-center">
+                    <div class="inline-flex bg-emerald-50 text-[#107C41] p-4 rounded-3xl mb-6">
+                        <i class="fas fa-magic text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-black uppercase tracking-tighter">একটি ম্যাজিক শর্টকাট!</h3>
+                    <p class="text-slate-500 font-bold mb-8">পুরো ডাটা রেঞ্জকে এক ক্লিকে টেবিলে রূপান্তর করতে ব্যবহার করুন:</p>
+                    <div class="inline-block bg-slate-900 text-white px-10 py-5 rounded-[2rem] font-black text-2xl shadow-2xl">
+                        Ctrl + T
+                    </div>
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <footer class="bg-slate-950 px-8 py-16 text-center border-t border-white/5">
+                <div class="max-w-4xl mx-auto space-y-6">
+                    <p class="text-emerald-400 font-bold text-sm uppercase tracking-[0.3em]">Developed with ❤️ for Professionals</p>
+                    <h4 class="text-white text-4xl font-black uppercase tracking-tighter italic">ALAMIN HOWLADER</h4>
+                    <div class="flex items-center justify-center gap-4">
+                        <span class="h-px w-12 bg-white/20"></span>
+                        <p class="text-white/40 font-bold text-xs uppercase tracking-widest">2026 Edition</p>
+                        <span class="h-px w-12 bg-white/20"></span>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- MOBILE NAV -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-t flex justify-around py-4 z-40 shadow-2xl">
+        <button onclick="switchTab('simulator')" class="flex flex-col items-center gap-1"><i class="fas fa-calculator text-lg"></i><span class="text-[10px] font-bold">ফর্মুলা বিস্তারিত</span></button>
+        <button onclick="switchTab('validation')" class="flex flex-col items-center gap-1"><i class="fas fa-check-double text-lg"></i><span class="text-[10px] font-bold">ভ্যালিডেশন</span></button>
+        <button onclick="switchTab('shortcuts')" class="flex flex-col items-center gap-1"><i class="fas fa-bolt text-lg text-amber-500"></i><span class="text-[10px] font-bold">শর্টকাট</span></button>
+    </nav>
+
+    <script>
+        const formulas = [
+            { id: 1, name: 'SUM', cat: 'Math', syntax: '=SUM(A1:E1)', bn: 'সব সংখ্যা যোগ করার জন্য।', detail: 'সিলেক্ট করা রেঞ্জের মধ্যে থাকা সকল সংখ্যাকে একত্রে যোগ করে মোট ফলাফল প্রদান করে। এটি এক্সেলের সবচেয়ে বেশি ব্যবহৃত ফাংশন।', icon: 'fa-plus' },
+            { id: 2, name: 'SUMIF', cat: 'Math', syntax: '=SUMIF(range, criteria, [sum_range])', bn: 'একটি শর্ত মেনে যোগ করার জন্য।', detail: 'যদি আপনি চান শুধুমাত্র নির্দিষ্ট একটি শর্তের ভিত্তিতে যোগ করতে (যেমন: শুধু ৮৫ এর বেশি সংখ্যাগুলো), তবে এটি ব্যবহার করুন।', icon: 'fa-filter' },
+            { id: 3, name: 'SUMIFS', cat: 'Math', syntax: '=SUMIFS(sum_range, criteria_range1, criteria1, ...)', bn: 'একাধিক শর্তে যোগ করার জন্য।', detail: 'যখন আপনার কাছে অনেকগুলো শর্ত থাকবে (যেমন: জানুয়ারি মাসের, লাল রঙের, ১০টির বেশি আইটেম), তখন এটি ব্যবহার করবেন।', icon: 'fa-layer-group' },
+            { id: 4, name: 'MAX', cat: 'Stats', syntax: '=MAX(A1:E1)', bn: 'সবচেয়ে বড় সংখ্যা বের করতে।', detail: 'একটি নির্দিষ্ট রেঞ্জ বা তালিকার মধ্যে থাকা সবচেয়ে বড় বা সর্বোচ্চ মানটি এটি খুঁজে বের করে।', icon: 'fa-chevron-up' },
+            { id: 5, name: 'MIN', cat: 'Stats', syntax: '=MIN(A1:E1)', bn: 'সবচেয়ে ছোট সংখ্যা বের করতে।', detail: 'একটি তালিকার মধ্যে থাকা সর্বনিম্ন বা সবচেয়ে ছোট সংখ্যাটি খুঁজে পাওয়ার জন্য এটি ব্যবহৃত হয়।', icon: 'fa-chevron-down' },
+            { id: 6, name: 'AVERAGE', cat: 'Stats', syntax: '=AVERAGE(A1:E1)', bn: 'গড় মান (Mean) বের করতে।', detail: 'সবগুলো সংখ্যার যোগফলকে মোট সংখ্যা দিয়ে ভাগ করে গড় ফলাফল প্রদান করে। রেজাল্ট শিট তৈরিতে এটি দরকার হয়।', icon: 'fa-divide' },
+            { id: 7, name: 'RANK', cat: 'Stats', syntax: '=RANK(number, ref, [order])', bn: 'অবস্থান বা পজিশন নির্ণয় করতে।', detail: 'কোনো নির্দিষ্ট সংখ্যা তার তালিকার অন্য সংখ্যার তুলনায় কত নম্বর অবস্থানে আছে (যেমন: ১ম বা ২য়) তা বের করে।', icon: 'fa-trophy' },
+            { id: 8, name: 'IF', cat: 'Logic', syntax: '=IF(condition, value_if_true, value_if_false)', bn: 'শর্তসাপেক্ষ ফলাফল দেখাতে।', detail: 'এটি এক্সেলের মস্তিষ্ক। যদি শর্ত মিলে যায় তবে এক রকম ফলাফল দেবে, আর না মিললে অন্য রকম ফলাফল দেবে। যেমন: পাস/ফেল নির্ণয়।', icon: 'fa-random' },
+            { id: 9, name: 'AND', cat: 'Logic', syntax: '=AND(logical1, [logical2], ...)', bn: 'সব শর্ত পূরণ হতে হবে।', detail: 'ব্র্যাকেটের ভেতর দেওয়া সবগুলো লজিক যদি সঠিক (TRUE) হয়, তবেই এটি TRUE রিটার্ন করবে। একটিও ভুল হলে FALSE দেবে।', icon: 'fa-link' },
+            { id: 10, name: 'OR', cat: 'Logic', syntax: '=OR(logical1, [logical2], ...)', bn: 'যেকোনো একটি শর্ত মিললেই হবে।', detail: 'আপনার দেওয়া একাধিক শর্তের মধ্যে যদি অন্তত একটিও সঠিক হয়, তবে এটি TRUE ফলাফল দেবে।', icon: 'fa-arrows-split-up' },
+            { id: 11, name: 'NOT', cat: 'Logic', syntax: '=NOT(logical)', bn: 'ফলাফলকে উল্টে দিতে।', detail: 'এটি TRUE ফলাফলকে FALSE এবং FALSE ফলাফলকে TRUE তে রূপান্তর করে দেয়। বিপরীত লজিক চেক করতে কাজে লাগে।', icon: 'fa-sync' },
+            { id: 12, name: 'COUNT', cat: 'Stats', syntax: '=COUNT(A1:E1)', bn: 'শুধুমাত্র সংখ্যা কতটি তা গুনতে।', detail: 'একটি রেঞ্জে কয়টি ঘর বা সেল এ সংখ্যা (Number) আছে তা গুনে বের করে। এটি টেক্সট বা ফাঁকা ঘর গুনবে না।', icon: 'fa-list-ol' },
+            { id: 13, name: 'COUNTA', cat: 'Stats', syntax: '=COUNTA(A1:E1)', bn: 'সব ভরা ঘর গুনতে।', detail: 'ফাঁকা ঘর বাদে যেকোনো কিছু (নাম, সংখ্যা, সিম্বল) আছে এমন সব ঘর এটি গুনে দেয়।', icon: 'fa-th-list' },
+            { id: 14, name: 'COUNTIF', cat: 'Stats', syntax: '=COUNTIF(range, criteria)', bn: 'শর্ত মেনে ঘর গুনতে।', detail: 'যেমন: একটি শিটে কতজন "Present" আছে বা কতজন "A+" পেয়েছে তা গুনতে এটি ব্যবহার করা হয়।', icon: 'fa-check-circle' },
+            { id: 15, name: 'VLOOKUP', cat: 'Lookup', syntax: '=VLOOKUP(lookup_val, table, col, [range])', bn: 'ডাটাবেস থেকে তথ্য খুঁজতে।', detail: 'একটি বড় ডাটা টেবিল থেকে নির্দিষ্ট কোনো আইডি বা নাম দিয়ে তার বিপরীতে থাকা অন্য তথ্য খুঁজে বের করার জন্য এটি জাদুকরী ফর্মুলা।', icon: 'fa-search' },
+            { id: 16, name: 'CONCAT', cat: 'Text', syntax: '=CONCATENATE(text1, text2, ...)', bn: 'একাধিক লেখা একত্র করতে।', detail: 'আলাদা আলাদা সেলে থাকা নাম বা লেখাকে একটি সেলে নিয়ে আসার জন্য এটি ব্যবহৃত হয় (যেমন: First Name + Last Name)।', icon: 'fa-plus-square' },
+            { id: 17, name: 'LEN', cat: 'Text', syntax: '=LEN(text)', bn: 'অক্ষরের সংখ্যা গুনতে।', detail: 'একটি সেলে স্পেসসহ মোট কতটি অক্ষর বা বর্ণ আছে তা গুনে বের করার জন্য ব্যবহৃত হয়।', icon: 'fa-text-width' },
+            { id: 18, name: 'TRIM', cat: 'Text', syntax: '=TRIM(text)', bn: 'অপ্রয়োজনীয় স্পেস সরাতে।', detail: 'লেখার শুরুতে, শেষে বা মাঝখানে থাকা বাড়তি স্পেসগুলো মুছে ফেলে লেখাকে পরিষ্কার করে।', icon: 'fa-cut' },
+            { id: 19, name: 'TODAY', cat: 'Date', syntax: '=TODAY()', bn: 'আজকের তারিখ দেখাতে।', detail: 'এই ফাংশনটি অটোমেটিক বর্তমান তারিখ আপনার শিটে বসিয়ে দেয়। ফাইল খুললে তারিখ আপডেট হয়ে যাবে।', icon: 'fa-calendar-day' }
+        ];
+
+        const shortcuts = [
+            { key: 'Ctrl + C', desc: 'কপি (Copy)', detail: 'সিলেক্ট করা সব ডাটা কপি করে মেমোরিতে রাখে।' },
+            { key: 'Ctrl + V', desc: 'পেস্ট (Paste)', detail: 'কপি করা ডাটা নির্দিষ্ট স্থানে বসিয়ে দেয়।' },
+            { key: 'Ctrl + S', desc: 'সেভ (Save)', detail: 'আপনার করা কাজগুলো হার্ড ড্রাইভে সেভ করে।' },
+            { key: 'Ctrl + Z', desc: 'আন্ডু (Undo)', detail: 'ভুল করে কিছু ডিলিট বা চেঞ্জ করলে আগের অবস্থায় ফিরে যায়।' },
+            { key: 'Alt + =', desc: 'অটোসাম (AutoSum)', detail: 'এক ক্লিকেই উপরের বা পাশের সব সংখ্যার যোগফল করে দেয়।' },
+            { key: 'F2', desc: 'এডিট (Edit Cell)', detail: 'মাউস ছাড়াই সরাসরি সেল এডিট মোডে ঢোকার জন্য।' },
+            { key: 'Ctrl + ;', desc: 'বর্তমান তারিখ', detail: 'আজকের তারিখটি সরাসরি সেলে ইনপুট হিসেবে বসে যাবে।' },
+            { key: 'Ctrl + Shift + L', desc: 'ফিল্টার (Filter)', detail: 'এক ক্লিকে ডাটার উপর ফিল্টার বাটন চালু/বন্ধ করে।' },
+            { key: 'Ctrl + Space', desc: 'পুরো কলাম', detail: 'বর্তমানে যে সেলে আছেন সেই কলামের পুরোটা সিলেক্ট করে।' },
+            { key: 'Shift + Space', desc: 'পুরো রো (Row)', detail: 'বর্তমানে যে সেলে আছেন সেই রো বা সারির পুরোটা সিলেক্ট করে।' },
+            { key: 'Ctrl + PageUp', desc: 'আগের শিট', detail: 'ওয়ার্কবুকের আগের ওয়ার্কশিটে চলে যাওয়ার জন্য।' },
+            { key: 'Ctrl + PageDown', desc: 'পরের শিট', detail: 'ওয়ার্কবুকের পরবর্তী ওয়ার্কশিটে চলে যাওয়ার জন্য।' }
+        ];
+
+        let currentIdx = 0;
+
+        function init() {
+            renderList();
+            renderShortcuts();
+            select(0);
+        }
+
+        function renderList() {
+            const container = document.getElementById('formula-list');
+            container.innerHTML = formulas.map((f, i) => `
+                <button onclick="select(${i})" class="formula-btn w-full flex items-center gap-4 p-4 rounded-2xl transition-all hover:bg-slate-50 text-slate-600 border border-transparent">
+                    <div class="p-2.5 rounded-xl bg-slate-100 text-slate-400"><i class="fas ${f.icon} text-xs"></i></div>
+                    <div class="text-left">
+                        <p class="text-[11px] font-black uppercase tracking-tight">${f.name}</p>
+                        <p class="text-[9px] font-bold text-slate-400 leading-tight">${f.bn.substring(0, 25)}...</p>
+                    </div>
+                </button>
+            `).join('');
+            document.getElementById('formula-count-badge').innerText = `${formulas.length}টি প্রয়োজনীয় ফাংশন`;
+        }
+
+        function renderShortcuts() {
+            const grid = document.getElementById('shortcut-grid');
+            grid.innerHTML = shortcuts.map(s => `
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 hover:shadow-xl transition-all group">
+                    <div class="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center mb-4 group-hover:bg-[#107C41] group-hover:text-white transition-colors">
+                        <i class="fas fa-keyboard text-xs"></i>
+                    </div>
+                    <p class="text-[13px] font-black text-slate-800 uppercase mb-1">${s.desc}</p>
+                    <p class="text-[10px] font-bold text-slate-400 mb-4 leading-tight h-8">${s.detail}</p>
+                    <kbd>${s.key}</kbd>
+                </div>
+            `).join('');
+        }
+
+        function select(i) {
+            currentIdx = i;
+            const f = formulas[i];
+            document.getElementById('formula-syntax-bar').innerText = f.syntax;
+            document.getElementById('card-name').innerText = f.name;
+            document.getElementById('card-category').innerText = f.cat;
+            document.getElementById('card-bangla').innerText = f.bn;
+            document.getElementById('card-explanation').innerText = f.detail;
+            document.getElementById('card-icon').innerHTML = `<i class="fas ${f.icon} text-2xl"></i>`;
+            document.getElementById('bg-icon').className = `fas ${f.icon}`;
+            const btns = document.querySelectorAll('.formula-btn');
+            btns.forEach((b, idx) => idx === i ? b.classList.add('formula-active') : b.classList.remove('formula-active'));
+            runSimulation();
+        }
+
+        function runSimulation() {
+            const inputs = Array.from(document.querySelectorAll('.simulator-input')).map(el => parseFloat(el.value) || 0);
+            const name = formulas[currentIdx].name;
+            let res = 0;
+            let remark = "লজিক প্রসেসিং শেষ!";
+
+            if (name === 'SUM') res = inputs.reduce((a,b) => a+b, 0);
+            else if (name === 'MAX') res = Math.max(...inputs);
+            else if (name === 'MIN') res = Math.min(...inputs);
+            else if (name === 'AVERAGE') res = (inputs.reduce((a,b) => a+b, 0)/inputs.length).toFixed(1);
+            else if (name === 'COUNT') res = inputs.filter(n => n > 0).length;
+            else if (name === 'AND') {
+                const check = inputs.every(n => n >= 33);
+                res = check ? "PASSED" : "FAILED";
+                remark = check ? "সব বিষয়ে পাস করেছেন" : "অন্তত ১টিতে ফেল করেছেন";
+            }
+            else if (name === 'OR') {
+                const check = inputs.some(n => n >= 80);
+                res = check ? "A+" : "B";
+                remark = check ? "অন্তত একটিতে ৮০ পেয়েছেন!" : "কোনোটিতেই ৮০ পাননি";
+            }
+            else if (name === 'NOT') {
+                res = inputs[0] < 33 ? "RETAKE" : "SAFE";
+                remark = "লজিককে উল্টে দেওয়া হয়েছে";
+            }
+            else {
+                res = "সিমুলেশন";
+                remark = "এই ফাংশনটি এই ডেমো বক্সে কাজ করে না।";
+            }
+
+            document.getElementById('sim-result').innerText = res;
+            document.getElementById('sim-remark').innerText = remark;
+        }
+
+        function switchTab(tab) {
+            ['simulator', 'validation', 'shortcuts'].forEach(t => {
+                document.getElementById(`${t}-section`).classList.toggle('hidden-section', t !== tab);
+                const btnDT = document.getElementById(`btn-${t}-dt`);
+                if(btnDT) btnDT.className = t === tab ? "bg-white text-[#107C41] px-6 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg" : "text-white/80 px-6 py-2.5 rounded-xl text-xs font-bold transition-all hover:text-white";
+            });
+            document.getElementById('mobile-sidebar').classList.remove('sidebar-open');
+        }
+
+        function toggleSidebar() { document.getElementById('mobile-sidebar').classList.toggle('sidebar-open'); }
+
+        function filterFormulas() {
+            const term = document.getElementById('formula-search').value.toLowerCase();
+            document.querySelectorAll('.formula-btn').forEach(btn => {
+                btn.style.display = btn.innerText.toLowerCase().includes(term) ? 'flex' : 'none';
+            });
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
